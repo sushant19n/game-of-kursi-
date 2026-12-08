@@ -1,0 +1,24 @@
+#!/bin/sh
+# ---------------------------------------------------------------------------
+# Auto-push: every commit on main goes straight to GitHub.
+# GitHub Pages rebuilds from main, so this also publishes the website.
+#
+# Activated for this clone by:  git config core.hooksPath .githooks
+# ---------------------------------------------------------------------------
+
+branch=$(git symbolic-ref --quiet --short HEAD 2>/dev/null) || exit 0
+[ "$branch" = "main" ] || exit 0
+
+# Only auto-push a clean tree, never a half-finished state.
+if [ -n "$(git status --porcelain 2>/dev/null)" ]; then
+  echo "auto-push: skipped - working tree is not clean"
+  exit 0
+fi
+
+echo "auto-push: pushing $branch to origin ..."
+if GIT_TERMINAL_PROMPT=0 git push origin "$branch" 2>&1; then
+  echo "auto-push: done - origin/$branch is up to date"
+else
+  echo "auto-push: PUSH FAILED for $branch - run 'git push origin $branch' manually"
+fi
+exit 0

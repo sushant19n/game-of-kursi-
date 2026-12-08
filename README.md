@@ -101,6 +101,22 @@ npx cap open android
 
 See **[PLAY_STORE_GUIDE.md](PLAY_STORE_GUIDE.md)** for the full publishing walkthrough.
 
+## ⬆️ Auto-push to GitHub
+
+Every commit on `main` is pushed to GitHub automatically, and GitHub Pages
+rebuilds from `main`, so the live site updates with the push.
+
+The hook lives in [`.githooks/post-commit`](.githooks/post-commit). It is
+activated per clone with:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+It only pushes the `main` branch, only when the working tree is clean, and it
+never blocks a commit - if the push fails it prints a warning and the commit
+stays local until you push it by hand.
+
 ## 📁 Project structure
 
 ```
