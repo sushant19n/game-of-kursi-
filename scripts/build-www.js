@@ -9,6 +9,7 @@ const FILES = [
   'controller.html',
   'manifest.json',
   'privacy-policy.html',
+  'sw.js',
 ];
 const DIRS = ['css', 'js', 'assets'];
 

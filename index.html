@@ -8,6 +8,12 @@
   <title>Game of Kursi: Singhasan Showdown</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Game of Kursi" />
+  <meta name="description" content="Game of Kursi - Singhasan Showdown. Desi parody 2D arena fighter, playable on any phone." />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 
@@ -139,6 +145,12 @@
           <button class="btn-ghost" id="btn-touch-toggle">Touch Pad: AUTO</button>
           <button class="btn-ghost" id="btn-controls">Controls</button>
           <button class="btn-ghost" id="btn-sound-toggle">Sound: ON</button>
+          <button class="btn-ghost hidden" id="btn-install">📲 Install Game</button>
+        </div>
+        <div class="install-tip hidden" id="install-tip">
+          <b>Phone pe game install karo:</b>
+          <span>Android (Chrome): ⋮ menu → <i>Add to Home screen</i></span>
+          <span>iPhone (Safari): Share button → <i>Add to Home Screen</i></span>
         </div>
         <div class="phone-status-line" id="menu-phone-status"></div>
       </div>

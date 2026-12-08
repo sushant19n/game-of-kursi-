@@ -106,6 +106,47 @@
     });
   }
 
+  // ---------------- Install to home screen (PWA) ----------------
+  // Lets anyone open the game from a phone home screen and play offline.
+  let installPrompt = null;
+  const installBtn = document.getElementById('btn-install');
+  const installTip = document.getElementById('install-tip');
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    installPrompt = e;
+    if (installBtn) installBtn.classList.remove('hidden');
+  });
+  window.addEventListener('appinstalled', () => {
+    installPrompt = null;
+    if (installBtn) installBtn.classList.add('hidden');
+    if (installTip) installTip.classList.add('hidden');
+  });
+  if (installBtn) {
+    installBtn.addEventListener('click', async () => {
+      if (installPrompt) {
+        installPrompt.prompt();
+        try {
+          await installPrompt.userChoice;
+        } catch (_) {
+          /* the browser closed the prompt */
+        }
+        installPrompt = null;
+        installBtn.classList.add('hidden');
+      } else if (installTip) {
+        // iOS Safari has no install prompt, so show the manual steps.
+        installTip.classList.remove('hidden');
+      }
+    });
+  }
+
+  // Offline + installable. Skipped inside the Capacitor app shell.
+  if (!window.Capacitor && 'serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    });
+  }
+
   function updateTouchVisibility(inBattle) {
     const touchOn = isTouchEnabled();
     touchControls.classList.toggle('hidden', !inBattle || !touchOn);

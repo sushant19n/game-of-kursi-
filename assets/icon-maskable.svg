@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="70%">
+      <stop offset="0%" stop-color="#3a161b"/>
+      <stop offset="100%" stop-color="#0b0d14"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffe17d"/>
+      <stop offset="50%" stop-color="#f5b942"/>
+      <stop offset="100%" stop-color="#b87414"/>
+    </linearGradient>
+  </defs>
+<rect width="512" height="512" fill="url(#bg)"/>
+<g transform="translate(256 256) scale(0.62) translate(-256 -256)">
+
+  
+  
+  <circle cx="256" cy="256" r="205" fill="none" stroke="url(#gold)" stroke-width="10" opacity="0.45"/>
+  <!-- Swords fan behind throne -->
+  <g fill="#94a3b8" stroke="#1e293b" stroke-width="3">
+    <polygon points="256,64 270,280 242,280"/>
+    <polygon points="180,92 254,280 228,290" transform="rotate(-14 256 270)"/>
+    <polygon points="332,92 284,290 258,280" transform="rotate(14 256 270)"/>
+    <polygon points="124,136 244,290 220,305" transform="rotate(-26 256 270)"/>
+    <polygon points="388,136 292,305 268,290" transform="rotate(26 256 270)"/>
+  </g>
+  <!-- Throne seat -->
+  <rect x="150" y="275" width="212" height="44" rx="10" fill="#1e2230" stroke="url(#gold)" stroke-width="6"/>
+  <rect x="132" y="319" width="248" height="42" rx="10" fill="#141722" stroke="url(#gold)" stroke-width="5"/>
+  <!-- Crown -->
+  <path d="M176 235 L196 175 L234 210 L256 155 L278 210 L316 175 L336 235 Z" fill="url(#gold)" stroke="#1a1206" stroke-width="5"/>
+  <text x="256" y="430" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="62" fill="url(#gold)" letter-spacing="4">KURSI</text>
+
+</g>
+</svg>

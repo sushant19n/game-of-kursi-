@@ -1,17 +1,22 @@
 {
   "name": "Game of Kursi: Singhasan Showdown",
   "short_name": "Game of Kursi",
+  "description": "Desi parody 2D arena fighter - Singhasan Showdown. Play instantly in your browser or install it on your phone home screen.",
+  "id": "./",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone", "minimal-ui"],
   "orientation": "landscape",
   "background_color": "#0b0d14",
   "theme_color": "#0b0d14",
+  "lang": "en-IN",
+  "dir": "ltr",
+  "categories": ["games", "entertainment"],
   "icons": [
-    {
-      "src": "assets/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ]
 }

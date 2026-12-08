@@ -5,9 +5,9 @@ standalone Windows app too.
 
 > *"Bhaiyon, sena ghar chhodo, 1v1 aao!"*
 
-| Play in browser | Download for Windows |
-|---|---|
-| [▶ Play Now](https://sushant19n.github.io/game-of-kursi-/) | [⬇ Game of Kursi v1.0.0](https://github.com/sushant19n/game-of-kursi-/releases/latest/download/Game-of-Kursi.exe) |
+| Play in browser | Download APK (Android) | Download for Windows |
+|---|---|---|
+| [▶ Play Now](https://sushant19n.github.io/game-of-kursi-/) | [📲 Game-of-Kursi.apk](https://github.com/sushant19n/game-of-kursi-/releases/latest/download/Game-of-Kursi.apk) | [⬇ Game of Kursi v1.0.0](https://github.com/sushant19n/game-of-kursi-/releases/latest/download/Game-of-Kursi.exe) |
 
 Prefer a dedicated page? **[⬇ Download page](https://sushant19n.github.io/game-of-kursi-/download.html)**
 
@@ -34,6 +34,10 @@ Prefer a dedicated page? **[⬇ Download page](https://sushant19n.github.io/game
   phone, so no menu or HUD is ever cropped or blown up
 - **Built for low-end phones** — cached arena backdrop, resolution budget and an
   automatic light-renderer mode when a device cannot keep up
+- **Installable web app (PWA)** — open the site once, tap **Install Game** and it
+  lives on your phone home screen with a proper icon, launches fullscreen in
+  landscape and keeps working with no internet
+- **Android APK** — the same game as an installable app file
 
 ## 👑 The roster
 
@@ -99,6 +103,22 @@ npm run cap:sync   # rebuilds www/ and syncs into the Capacitor project
 npx cap open android
 ```
 
+To build the installable APK from the command line (needs a JDK 17 and the
+Android SDK with platform 35 + build-tools 35.0.0):
+
+```bash
+cd android
+echo "sdk.dir=C:\\path\\to\\Android\\Sdk" > local.properties
+./gradlew assembleDebug assembleRelease
+```
+
+- debug APK → `android/app/build/outputs/apk/debug/app-debug.apk`
+- release APK → `android/app/build/outputs/apk/release/app-release.apk`
+
+The release build is signed with `android/game-of-kursi-release.jks` (paired with
+`android/keystore.properties`). Both files are git-ignored, so keep a private
+copy — the same keystore is needed for every future update of the app.
+
 See **[PLAY_STORE_GUIDE.md](PLAY_STORE_GUIDE.md)** for the full publishing walkthrough.
 
 ## ⬆️ Auto-push to GitHub
@@ -129,6 +149,7 @@ js/renderer.js        GameRenderer - procedural canvas art for arenas and fighte
 js/engine.js          CombatEngine - physics, combat, AI, rounds, hazards
 js/main.js            UI controller - menus, select screen, story flow, touch pad
 js/controller.js      phone-controller input client
+sw.js                 service worker - offline play + installable web app
 server.js             static server + hand-rolled RFC 6455 WebSocket relay
 scripts/              web bundle builder, .exe builder, SEA launcher
 android/              Capacitor Android project
