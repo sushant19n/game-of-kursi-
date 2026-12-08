@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0d14" />
+  <title>Game of Kursi: Singhasan Showdown</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+  <div id="game-shell">
+    <!-- Main Render Canvas -->
+    <canvas id="game-canvas" width="1280" height="720"></canvas>
+
+    <!-- Top Fighting HUD (Hidden on Menus) -->
+    <div id="battle-hud" class="hidden">
+      <div class="hud-top">
+        <!-- P1 Bar -->
+        <div class="fighter-hud p1-hud">
+          <div class="hud-meta">
+            <span class="fighter-name" id="p1-name">JON SNOW</span>
+            <span class="round-dots" id="p1-rounds"></span>
+          </div>
+          <div class="health-frame">
+            <div class="health-ghost" id="p1-hp-ghost"></div>
+            <div class="health-fill" id="p1-hp-fill"></div>
+            <span class="hp-text" id="p1-hp-text">1000</span>
+          </div>
+          <div class="fury-frame">
+            <div class="fury-fill" id="p1-fury-fill"></div>
+            <span class="fury-label" id="p1-fury-label">SHAKTI 0%</span>
+          </div>
+          <div class="combo-pill hidden" id="p1-combo">2 HIT COMBO!</div>
+        </div>
+
+        <!-- Center Timer & Round -->
+        <div class="hud-center">
+          <div class="round-badge" id="round-label">ROUND 1</div>
+          <div class="timer-box" id="match-timer">99</div>
+        </div>
+
+        <!-- P2 Bar -->
+        <div class="fighter-hud p2-hud">
+          <div class="hud-meta">
+            <span class="round-dots" id="p2-rounds"></span>
+            <span class="fighter-name" id="p2-name">DANY</span>
+          </div>
+          <div class="health-frame">
+            <div class="health-ghost" id="p2-hp-ghost"></div>
+            <div class="health-fill" id="p2-hp-fill"></div>
+            <span class="hp-text" id="p2-hp-text">1000</span>
+          </div>
+          <div class="fury-frame">
+            <div class="fury-fill" id="p2-fury-fill"></div>
+            <span class="fury-label" id="p2-fury-label">SHAKTI 0%</span>
+          </div>
+          <div class="combo-pill p2 hidden" id="p2-combo">2 HIT COMBO!</div>
+        </div>
+      </div>
+
+      <!-- Built-in On-Screen Touch Controls (Auto on Mobile / Toggleable) -->
+      <div id="mobile-touch-controls" class="hidden">
+        <div class="touch-left">
+          <div class="touch-sub-row">
+            <button class="t-btn t-jump" data-thold="up">▲ JUMP</button>
+            <button class="t-btn t-dash" id="t-btn-dash">⚡ DASH</button>
+          </div>
+          <div class="touch-move-row">
+            <button class="t-btn t-move" data-thold="left">◀</button>
+            <button class="t-btn t-move" data-thold="right">▶</button>
+          </div>
+        </div>
+        <div class="touch-right">
+          <div class="touch-top-row">
+            <button class="t-btn t-taunt" data-ttap="taunt">😝</button>
+            <button class="t-btn t-ult" id="t-btn-ult" data-ttap="ult">🔥 SHAKTI</button>
+          </div>
+          <div class="touch-act-grid">
+            <button class="t-btn t-light" data-ttap="light">LIGHT</button>
+            <button class="t-btn t-heavy" data-ttap="heavy">HEAVY</button>
+            <button class="t-btn t-block" data-thold="down">BLOCK</button>
+            <button class="t-btn t-spec" data-ttap="special">SPECIAL</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Quick Controls Bar -->
+      <div class="hud-controls-hint" id="hud-controls-hint">
+        <span><b>P1:</b> A/D Move • W Jump • S Block • F Light • G Heavy • H Special • Space/U Ultimate</span>
+        <span><b>P1:</b> A/D Move • W Jump • S Block/Drop • F Light • G Heavy • H Special • T Taunt • Space Ult</span>
+        <span id="p2-hint"><b>CPU</b> Active</span>
+      </div>
+    </div>
+
+    <!-- Center Dramatic Announcer Banner (FIGHT! / K.O.! / DRACARYS!) -->
+    <div id="announcer-banner" class="hidden">
+      <div class="announcer-sub" id="announcer-sub">ROUND 1</div>
+      <div class="announcer-main" id="announcer-main">LADAI SHURU!</div>
+    </div>
+
+    <!-- Ultimate Cut-In Overlay -->
+    <div id="super-cutin" class="hidden">
+      <div class="cutin-stripe">
+        <span class="cutin-tag">ULTIMATE SHAKTI</span>
+        <h2 id="cutin-title">DRACARYS MAX PRO!</h2>
+      </div>
+    </div>
+
+    <!-- Main Menu Overlay -->
+    <div id="main-menu" class="screen-overlay">
+      <div class="menu-backdrop"></div>
+      <div class="menu-content">
+        <div class="crown-pill">DESI FANTASY EDITION • ARENA FIGHTER</div>
+        <h1 class="game-title">GAME OF <span>KURSI</span></h1>
+        <p class="game-subtitle">Singhasan Showdown — *"Bhaiyon, sena ghar chhodo, 1v1 aao!"*</p>
+
+        <div class="menu-buttons">
+          <button class="btn-primary" id="btn-story">
+            <span class="btn-title">STORY MODE</span>
+            <span class="btn-desc">5-Chapter Desi GoT Meme Campaign + Choices</span>
+          </button>
+          <button class="btn-secondary" id="btn-vs-cpu">
+            <span class="btn-title">QUICK FIGHT (VS CPU)</span>
+            <span class="btn-desc">Pick Any Fighter, Arena & Difficulty</span>
+          </button>
+          <button class="btn-secondary" id="btn-vs-p2">
+            <span class="btn-title">2-PLAYER LOCAL</span>
+            <span class="btn-desc">Same Keyboard Pe Dost Ke Saath Ladai!</span>
+          </button>
+        </div>
+
+        <div class="menu-footer">
+          <button class="btn-ghost" id="btn-phone-connect">📱 Phone Controller</button>
+          <button class="btn-ghost" id="btn-touch-toggle">Touch Pad: AUTO</button>
+          <button class="btn-ghost" id="btn-controls">Controls</button>
+          <button class="btn-ghost" id="btn-sound-toggle">Sound: ON</button>
+        </div>
+        <div class="phone-status-line" id="menu-phone-status"></div>
+      </div>
+    </div>
+
+    <!-- Character & Arena Select Overlay -->
+    <div id="select-screen" class="screen-overlay hidden">
+      <div class="select-header">
+        <button class="btn-back" id="btn-select-back">&larr; Back</button>
+        <h2 id="select-title">CHOOSE YOUR WARRIOR</h2>
+        <div class="difficulty-picker" id="difficulty-picker">
+          <span>CPU:</span>
+          <button class="diff-btn" data-diff="easy">Sasta</button>
+          <button class="diff-btn active" data-diff="medium">Desi</button>
+          <button class="diff-btn" data-diff="hard">Khatarnak</button>
+        </div>
+      </div>
+
+      <div class="select-body">
+        <div class="preview-card p1-preview" id="p1-preview">
+          <div class="preview-badge">PLAYER 1</div>
+          <h3 id="p1-sel-name">Jon "Sasta Snow"</h3>
+          <div class="preview-title" id="p1-sel-title">King in the Thand</div>
+          <p class="preview-quote" id="p1-sel-quote">""</p>
+          <div class="stat-bars" id="p1-sel-stats"></div>
+          <div class="move-list" id="p1-sel-moves"></div>
+        </div>
+
+        <div class="roster-center">
+          <div class="roster-grid" id="roster-grid"></div>
+          <div class="arena-selector">
+            <label>ARENA:</label>
+            <div class="arena-pills" id="arena-pills"></div>
+          </div>
+          <button class="btn-fight-start" id="btn-start-match">START LADAI!</button>
+        </div>
+
+        <div class="preview-card p2-preview" id="p2-preview">
+          <div class="preview-badge" id="p2-preview-badge">CPU OPPONENT</div>
+          <h3 id="p2-sel-name">Dany "Aagwali"</h3>
+          <div class="preview-title" id="p2-sel-title">Mother of Challans</div>
+          <p class="preview-quote" id="p2-sel-quote">""</p>
+          <div class="stat-bars" id="p2-sel-stats"></div>
+          <div class="move-list" id="p2-sel-moves"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Story Cutscene Overlay -->
+    <div id="story-overlay" class="screen-overlay hidden">
+      <div class="story-card">
+        <div class="story-chapter-tag" id="story-chapter-tag">CHAPTER 1</div>
+        <h2 class="story-heading" id="story-heading">Winterfell Mein Ghapla</h2>
+        <div class="story-dialogue-box" id="story-dialogue-box">
+          <div class="speaker-avatar" id="story-avatar"></div>
+          <div class="dialogue-content">
+            <div class="speaker-name" id="story-speaker">JON SNOW</div>
+            <p class="dialogue-text" id="story-text"></p>
+          </div>
+        </div>
+        <div class="story-choices hidden" id="story-choices"></div>
+        <div class="story-actions" id="story-actions">
+          <button class="btn-ghost" id="btn-story-skip">Skip Cutscene</button>
+          <button class="btn-primary small" id="btn-story-next">Aage Badho &rarr;</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Post-Match / Ending Modal -->
+    <div id="result-overlay" class="screen-overlay hidden">
+      <div class="result-card">
+        <div class="result-tag" id="result-tag">MATCH OVER</div>
+        <h2 class="result-winner" id="result-winner">JON SNOW WINS!</h2>
+        <p class="result-meme" id="result-meme">"Kursi meri hai, chai banao sabke liye!"</p>
+        <div class="result-stats" id="result-stats"></div>
+        <div class="result-buttons" id="result-buttons">
+          <button class="btn-primary small" id="btn-result-next">Next Match</button>
+          <button class="btn-secondary small" id="btn-result-rematch">Rematch</button>
+          <button class="btn-ghost" id="btn-result-menu">Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controls Modal -->
+    <div id="controls-overlay" class="screen-overlay hidden">
+      <div class="controls-card">
+        <h2>CONTROLS & COMBAT GUIDE</h2>
+        <div class="controls-grid">
+          <div class="ctrl-col">
+            <h3>PLAYER 1</h3>
+            <ul>
+              <li><b>A / D</b> — Move Left / Right (Double-tap to Dash!)</li>
+              <li><b>W</b> — Jump / Double Jump</li>
+              <li><b>S</b> — Block (Parry spark on perfect timing!)</li>
+              <li><b>F</b> — Light Attack (Tap 3x for Combo!)</li>
+              <li><b>G</b> — Heavy Smash (Breaks Block + Knockback)</li>
+              <li><b>H</b> — Special Move (Fireball, Wildfire, Wolf, etc.)</li>
+              <li><b>Space / U</b> — ULTIMATE SHAKTI (at 100% Meter!)</li>
+            </ul>
+          </div>
+          <div class="ctrl-col">
+            <h3>PLAYER 2 (2P Mode)</h3>
+            <ul>
+              <li><b>Left / Right Arrows</b> — Move / Double-tap Dash</li>
+              <li><b>Up Arrow</b> — Jump / Double Jump</li>
+              <li><b>Down Arrow</b> — Block</li>
+              <li><b>J</b> — Light Attack (3-hit Combo)</li>
+              <li><b>K</b> — Heavy Smash</li>
+              <li><b>L</b> — Special Move</li>
+              <li><b>Enter / I</b> — ULTIMATE SHAKTI (at 100% Meter!)</li>
+            </ul>
+          </div>
+        </div>
+        <button class="btn-primary small" id="btn-controls-close">Samajh Gaya!</button>
+      </div>
+    </div>
+
+    <!-- Phone Controller Connect Modal -->
+    <div id="phone-overlay" class="screen-overlay hidden">
+      <div class="phone-card">
+        <h2>📱 PHONE AS CONTROLLER</h2>
+        <p class="phone-sub">Laptop aur Phone ko <b>same Wi-Fi ya Mobile Hotspot</b> se connect karein, phir phone ke
+          browser mein yeh link kholein:</p>
+        <div class="phone-qr-wrap">
+          <img id="phone-qr-img" alt="Scan QR on Phone" />
+        </div>
+        <div class="phone-url-box">
+          <span id="phone-url-text">Loading IP...</span>
+          <button class="btn-ghost" id="btn-copy-pad-url">Copy</button>
+        </div>
+        <div class="phone-slots">
+          <span class="slot-pill" id="slot-p1-status">P1 Phone: Offline</span>
+          <span class="slot-pill" id="slot-p2-status">P2 Phone: Offline</span>
+        </div>
+        <p class="phone-tip">Tip: 1 Phone se P1 khel sakte ho, ya 2 Phones connect karke 2-Player Local match khel sakte
+          ho! Agar Windows Firewall popup aaye toh <b>Allow</b> dabana.</p>
+        <button class="btn-primary small" id="btn-phone-close">Done</button>
+      </div>
+    </div>
+
+    <!-- Sound Quick Button In Battle -->
+    <button id="battle-mute-btn" class="floating-mute hidden" title="Toggle Sound">SFX: ON</button>
+    <button id="battle-pause-btn" class="floating-pause hidden" title="Back to Menu">MENU</button>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/main.js"></script>
+</body>
+
+</html>
