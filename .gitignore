@@ -1,0 +1,26 @@
+# ---- dependencies ----
+node_modules/
+
+# ---- generated web bundle  (rebuild: npm run build:www) ----
+www/
+
+# ---- build output  (rebuild: npm run build:exe) ----
+dist/
+.sea-build/
+
+# ---- signing material - NEVER commit these ----
+*.jks
+*.keystore
+keystore.properties
+google-services.json
+
+# ---- logs ----
+*.log
+npm-debug.log*
+
+# ---- OS / editor ----
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

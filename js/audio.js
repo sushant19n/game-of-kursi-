@@ -13,7 +13,13 @@ class SoundFX {
     if (!this.ctx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (AudioCtx) {
-        this.ctx = new AudioCtx();
+        // Some mobile browsers refuse to open an audio context. Sound is
+        // optional - never let that break the game UI.
+        try {
+          this.ctx = new AudioCtx();
+        } catch (_) {
+          this.ctx = null;
+        }
       }
     }
     if (this.ctx && this.ctx.state === 'suspended') {

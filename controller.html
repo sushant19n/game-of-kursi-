@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Game of Kursi — Phone Controller</title>
+  <style>
+    :root {
+      --bg: #0c0e16;
+      --panel: #171b2a;
+      --gold: #f5b942;
+      --ice: #48c9ff;
+      --crimson: #e63946;
+      --purple: #a855f7;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: none;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #1b1f30 0%, #090b12 100%);
+      color: #f4f1ea;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    .pad-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      padding: 10px 16px 14px;
+      gap: 10px;
+    }
+    .top-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(20, 24, 38, 0.88);
+      border: 1px solid rgba(245, 185, 66, 0.28);
+      border-radius: 12px;
+      padding: 8px 12px;
+      gap: 10px;
+    }
+    .conn-pill {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ef4444;
+      box-shadow: 0 0 8px #ef4444;
+    }
+    .dot.ok {
+      background: #22c55e;
+      box-shadow: 0 0 10px #22c55e;
+    }
+    .mini-bars {
+      flex: 1;
+      max-width: 260px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .mini-track {
+      height: 7px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .mini-hp {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #e63946, #ff9f43);
+      transition: width 0.1s;
+    }
+    .mini-fury {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff7b00, #ffe17d);
+      transition: width 0.1s;
+    }
+    .top-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .slot-btn, .fs-btn {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #fff;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+    .slot-btn.active-p1 {
+      background: #48c9ff;
+      color: #06141d;
+      border-color: #48c9ff;
+    }
+    .slot-btn.active-p2 {
+      background: #ff5252;
+      color: #fff;
+      border-color: #ff5252;
+    }
+    .rotate-tip {
+      display: none;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gold);
+      background: rgba(245, 185, 66, 0.12);
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+    @media (orientation: portrait) {
+      .rotate-tip { display: block; }
+    }
+    .controls-area {
+      flex: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      min-height: 0;
+    }
+    .left-cluster, .right-cluster {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+    }
+    .left-cluster {
+      width: 44%;
+    }
+    .right-cluster {
+      width: 52%;
+    }
+    .move-row {
+      display: flex;
+      gap: 12px;
+      width: 100%;
+      max-width: 290px;
+    }
+    .pad-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #22283d, #141826);
+      border: 2px solid rgba(255,255,255,0.16);
+      color: #fff;
+      font-weight: 900;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.12);
+      transition: transform 0.05s, filter 0.05s;
+    }
+    .pad-btn.pressed {
+      transform: scale(0.93);
+      filter: brightness(1.35);
+      border-color: var(--gold);
+    }
+    .btn-move {
+      flex: 1;
+      height: clamp(78px, 24dvh, 118px);
+      font-size: 28px;
+    }
+    .btn-move small {
+      font-size: 10px;
+      opacity: 0.7;
+      letter-spacing: 0.08em;
+    }
+    .sub-move-row {
+      display: flex;
+      gap: 12px;
+      width: 100%;
+      max-width: 290px;
+    }
+    .btn-jump {
+      flex: 1.3;
+      height: clamp(56px, 16dvh, 76px);
+      font-size: 16px;
+      border-color: rgba(72, 201, 255, 0.45);
+      color: #bfefff;
+    }
+    .btn-dash {
+      flex: 1;
+      height: clamp(56px, 16dvh, 76px);
+      font-size: 14px;
+      border-color: rgba(245, 185, 66, 0.45);
+      color: var(--gold);
+    }
+    .btn-taunt {
+      width: 100%;
+      max-width: 290px;
+      height: 36px;
+      font-size: 12px;
+      border-radius: 10px;
+      border-color: rgba(255, 159, 67, 0.45);
+      color: #ffbe76;
+    }
+    .btn-ult {
+      width: 100%;
+      max-width: 310px;
+      height: clamp(46px, 13dvh, 62px);
+      border-radius: 14px;
+      font-size: 15px;
+      letter-spacing: 0.08em;
+      background: linear-gradient(135deg, #2b2416, #1b1710);
+      border: 2px solid rgba(245, 185, 66, 0.3);
+      color: rgba(255, 225, 125, 0.55);
+    }
+    .btn-ult.ready {
+      background: linear-gradient(135deg, #d63230 0%, #f5b942 100%);
+      color: #111;
+      border-color: #fff;
+      box-shadow: 0 0 24px rgba(245, 185, 66, 0.85);
+      animation: ultPulse 0.7s infinite alternate;
+    }
+    @keyframes ultPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.03); }
+    }
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      width: 100%;
+      max-width: 310px;
+    }
+    .btn-act {
+      height: clamp(64px, 19dvh, 92px);
+      font-size: 16px;
+      letter-spacing: 0.05em;
+    }
+    .btn-act small {
+      font-size: 10px;
+      opacity: 0.72;
+      margin-top: 2px;
+    }
+    .act-light { border-color: rgba(72, 201, 255, 0.55); color: #8ce0ff; }
+    .act-heavy { border-color: rgba(230, 57, 70, 0.6); color: #ff858e; }
+    .act-block { border-color: rgba(148, 163, 184, 0.55); color: #e2e8f0; }
+    .act-special { border-color: rgba(168, 85, 247, 0.65); color: #d8b4fe; }
+  </style>
+</head>
+<body>
+  <div class="pad-shell">
+    <div class="top-strip">
+      <div class="conn-pill">
+        <span class="dot" id="conn-dot"></span>
+        <span id="conn-text">Connecting...</span>
+      </div>
+      <div class="mini-bars">
+        <div class="mini-track"><div class="mini-hp" id="mini-hp"></div></div>
+        <div class="mini-track"><div class="mini-fury" id="mini-fury"></div></div>
+      </div>
+      <div class="top-actions">
+        <button class="slot-btn active-p1" id="btn-p1">P1</button>
+        <button class="slot-btn" id="btn-p2">P2</button>
+        <button class="fs-btn" id="btn-fs">FULL</button>
+      </div>
+    </div>
+
+    <div class="rotate-tip">📱 Phone ko horizontally (Landscape) ghuma lo — ekdum PlayStation controller jaisa feel aayega!</div>
+
+    <div class="controls-area">
+      <!-- Left Movement Cluster -->
+      <div class="left-cluster">
+        <div class="sub-move-row">
+          <button class="pad-btn btn-jump" data-hold="up">▲ JUMP</button>
+          <button class="pad-btn btn-dash" id="btn-dash">⚡ DASH</button>
+        </div>
+        <div class="move-row" id="move-pad">
+          <button class="pad-btn btn-move" data-hold="left">◀<small>LEFT</small></button>
+          <button class="pad-btn btn-move" data-hold="right">▶<small>RIGHT</small></button>
+        </div>
+        <button class="pad-btn btn-taunt" data-tap="taunt">😝 TAUNT (+10% SHAKTI)</button>
+      </div>
+
+      <!-- Right Action Cluster -->
+      <div class="right-cluster">
+        <button class="pad-btn btn-ult" id="btn-ult" data-tap="ult">🔥 SHAKTI ULTIMATE</button>
+        <div class="action-grid">
+          <button class="pad-btn btn-act act-light" data-tap="light">LIGHT<small>Fast Combo</small></button>
+          <button class="pad-btn btn-act act-heavy" data-tap="heavy">HEAVY<small>Break Block</small></button>
+          <button class="pad-btn btn-act act-block" data-hold="down">BLOCK<small>Hold / Parry</small></button>
+          <button class="pad-btn btn-act act-special" data-tap="special">SPECIAL<small>Power Move</small></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/controller.js"></script>
+</body>
+</html>

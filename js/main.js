@@ -47,9 +47,32 @@
     return 'ontouchstart' in window || navigator.maxTouchPoints > 0;
   }
 
-  function updateTouchVisibility(inBattle) {
-    touchControls.classList.toggle('hidden', !inBattle || !isTouchEnabled());
+  // The touch pad is sized relative to the play area, so on a small phone it
+  // shrinks with the canvas instead of swallowing the fight.
+  function updateTouchScale() {
+    const shell = document.getElementById('game-shell');
+    if (!shell) return;
+    const w = shell.clientWidth || 1280;
+    const s = Math.max(0.82, Math.min(1, w / 1280));
+    shell.style.setProperty('--touch-scale', s.toFixed(3));
   }
+
+  function updateTouchVisibility(inBattle) {
+    const touchOn = isTouchEnabled();
+    touchControls.classList.toggle('hidden', !inBattle || !touchOn);
+    // Keyboard hints are dead weight on a phone - keep the screen clean.
+    document
+      .getElementById('hud-controls-hint')
+      .classList.toggle('hidden', !inBattle || touchOn);
+    // Lets the CSS move MENU / SFX out of the touch pad's way.
+    document
+      .getElementById('game-shell')
+      .classList.toggle('touch-active', inBattle && touchOn);
+  }
+
+  updateTouchScale();
+  window.addEventListener('resize', updateTouchScale);
+  window.addEventListener('orientationchange', () => setTimeout(updateTouchScale, 150));
 
   // Engine
   const engine = new CombatEngine(
@@ -91,7 +114,18 @@
       setTimeout(connectHostWs, 1500);
     });
   }
-  connectHostWs();
+
+  // Only talk to the phone controller when our own server is actually behind
+  // this page. On GitHub Pages or inside the Capacitor app there is no relay,
+  // so probing first avoids a pointless reconnect loop every 1.5 seconds.
+  function probeHostServer() {
+    if (!location.host || location.protocol === 'file:' || location.protocol === 'capacitor:') return;
+    fetch('/api/host-info', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error('no host server'))))
+      .then(() => connectHostWs())
+      .catch(() => {});
+  }
+  probeHostServer();
 
   function updatePhoneStatusUI(status) {
     const p1El = document.getElementById('slot-p1-status');
@@ -240,7 +274,7 @@
     clearTimeout(cutinTimeout);
     document.getElementById('cutin-title').textContent = title;
     superCutin.classList.remove('hidden');
-    cutinTimeout = setTimeout(() => superCutin.classList.add('hidden'), 650);
+    cutinTimeout = setTimeout(() => superCutin.classList.add('hidden'), 480);
   }
 
   // ---------------- Menu & Navigation ----------------

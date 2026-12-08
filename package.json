@@ -1,0 +1,19 @@
+{
+  "name": "game-of-kursi",
+  "version": "1.0.0",
+  "description": "Game of Kursi: Singhasan Showdown — Desi Parody Arena Fighter",
+  "scripts": {
+    "start": "node server.js",
+    "build:www": "node scripts/build-www.js",
+    "cap:sync": "npm run build:www && npx cap sync android",
+    "build:exe": "node scripts/build-exe.js"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0",
+    "postject": "^1.0.0-alpha.6"
+  }
+}

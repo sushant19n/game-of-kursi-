@@ -33,6 +33,7 @@ body {
 
 #game-shell {
   position: relative;
+  --touch-scale: 1;
   width: min(100vw, calc(100vh * 16 / 9));
   height: min(100vh, calc(100vw * 9 / 16));
   aspect-ratio: 16 / 9;
@@ -265,12 +266,11 @@ body {
 .hud-controls-hint {
   display: flex;
   justify-content: space-between;
-  font-size: 11px;
-  color: rgba(255, 255, 255, 0.72);
-  background: rgba(8, 10, 16, 0.62);
-  padding: 5px 12px;
+  font-size: 9px;
+  color: rgba(255, 255, 255, 0.6);
+  background: rgba(8, 10, 16, 0.42);
+  padding: 3px 10px;
   border-radius: 999px;
-  backdrop-filter: blur(4px);
 }
 
 /* ---------------- Announcer & Super ---------------- */
@@ -281,52 +281,56 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
+  padding-top: 16%;
   z-index: 25;
-  animation: popBanner 0.3s cubic-bezier(0.2, 1.4, 0.4, 1);
+  animation: popBanner 0.28s cubic-bezier(0.2, 1.4, 0.4, 1);
 }
 
 @keyframes popBanner {
-  from { transform: scale(1.7); opacity: 0; }
+  from { transform: scale(1.5); opacity: 0; }
   to { transform: scale(1); opacity: 1; }
 }
 
 .announcer-sub {
   font-family: var(--font-royal);
-  font-size: 20px;
+  font-size: 12px;
   font-weight: 900;
   color: var(--gold-bright);
-  letter-spacing: 0.25em;
-  text-shadow: 0 4px 12px #000;
+  letter-spacing: 0.22em;
+  text-shadow: 0 3px 10px #000;
+  opacity: 0.85;
 }
 
 .announcer-main {
   font-family: var(--font-display);
-  font-size: clamp(56px, 8vw, 108px);
-  line-height: 0.95;
-  letter-spacing: 0.05em;
+  font-size: clamp(26px, 3.4vw, 50px);
+  line-height: 1;
+  letter-spacing: 0.04em;
   color: #fff;
-  -webkit-text-stroke: 3px #1b0d0a;
-  text-shadow: 0 10px 30px rgba(224, 58, 62, 0.85);
+  -webkit-text-stroke: 2px #1b0d0a;
+  text-shadow: 0 5px 16px rgba(224, 58, 62, 0.75);
+  opacity: 0.94;
 }
 
 #super-cutin {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.55);
+  background: rgba(0, 0, 0, 0);
   display: flex;
-  align-items: center;
+  align-items: flex-start;
+  padding-top: 24%;
   z-index: 26;
   pointer-events: none;
 }
 
 .cutin-stripe {
   width: 100%;
-  padding: 20px 48px;
-  background: linear-gradient(90deg, #b81d24, #ff6b00, #111);
-  border-top: 3px solid var(--gold-bright);
-  border-bottom: 3px solid var(--gold-bright);
-  animation: slideStripe 0.25s ease-out;
+  padding: 7px 32px;
+  background: linear-gradient(90deg, rgba(184, 29, 36, 0.86), rgba(255, 107, 0, 0.82) 55%, rgba(17, 17, 17, 0.72));
+  border-top: 2px solid var(--gold-bright);
+  border-bottom: 2px solid var(--gold-bright);
+  animation: slideStripe 0.22s ease-out;
 }
 
 @keyframes slideStripe {
@@ -335,18 +339,18 @@ body {
 }
 
 .cutin-tag {
-  font-size: 13px;
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.18em;
   color: var(--gold-bright);
 }
 
 .cutin-stripe h2 {
   font-family: var(--font-display);
-  font-size: 62px;
-  letter-spacing: 0.05em;
+  font-size: clamp(20px, 2.6vw, 38px);
+  letter-spacing: 0.04em;
   color: #fff;
-  text-shadow: 0 4px 16px #000;
+  text-shadow: 0 3px 12px #000;
 }
 
 /* ---------------- Screens ---------------- */
@@ -957,6 +961,23 @@ button:active {
   right: 92px;
 }
 
+/* When the on-screen pad is up, the floating buttons move to the free
+   gap in the bottom centre so they never sit on top of the touch keys. */
+#game-shell.touch-active .floating-mute,
+#game-shell.touch-active .floating-pause {
+  bottom: 8px;
+  top: auto;
+  right: auto;
+}
+
+#game-shell.touch-active .floating-mute {
+  left: calc(50% - 76px);
+}
+
+#game-shell.touch-active .floating-pause {
+  left: calc(50% + 4px);
+}
+
 /* ---------------- Phone Controller Modal ---------------- */
 .phone-status-line {
   margin-top: 10px;
@@ -1054,13 +1075,13 @@ button:active {
   align-self: flex-start;
   margin-top: 4px;
   font-family: var(--font-display);
-  font-size: 24px;
-  letter-spacing: 0.08em;
+  font-size: 15px;
+  letter-spacing: 0.06em;
   color: #ffe17d;
-  background: rgba(214, 50, 48, 0.85);
-  border: 2px solid #fff;
-  padding: 2px 12px;
-  border-radius: 8px;
+  background: rgba(214, 50, 48, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  padding: 1px 9px;
+  border-radius: 6px;
   text-shadow: 0 2px 6px #000;
   animation: popBanner 0.18s ease-out;
 }
@@ -1073,15 +1094,15 @@ button:active {
   pointer-events: auto;
   align-self: flex-start;
   margin-top: 2px;
-  padding: 6px 14px;
-  border-radius: 9px;
+  padding: 4px 10px;
+  border-radius: 7px;
   font-family: var(--font-display);
-  font-size: 16px;
-  letter-spacing: 0.08em;
+  font-size: 11px;
+  letter-spacing: 0.06em;
   color: #140b05;
   background: linear-gradient(135deg, #ffe47a 0%, #ff8c1a 55%, #ff3d3d 100%);
-  border: 2px solid #fff3c4;
-  box-shadow: 0 0 18px rgba(255, 165, 35, 0.75), 0 4px 12px rgba(0, 0, 0, 0.65);
+  border: 1px solid #fff3c4;
+  box-shadow: 0 0 12px rgba(255, 165, 35, 0.6), 0 3px 8px rgba(0, 0, 0, 0.6);
   animation: pulseGlow 0.85s infinite alternate;
 }
 
@@ -1112,14 +1133,16 @@ button:active {
 /* ---------------- Built-in Mobile Touch Controls ---------------- */
 #mobile-touch-controls {
   position: absolute;
-  left: 16px;
-  right: 16px;
-  bottom: 34px;
+  left: 10px;
+  right: 10px;
+  bottom: 6px;
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
   pointer-events: none;
   z-index: 24;
+  transform: scale(var(--touch-scale, 1));
+  transform-origin: bottom center;
 }
 
 .touch-left,
@@ -1127,7 +1150,7 @@ button:active {
   pointer-events: auto;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   touch-action: none;
 }
 
@@ -1135,50 +1158,54 @@ button:active {
 .touch-move-row,
 .touch-top-row {
   display: flex;
-  gap: 8px;
+  gap: 6px;
 }
 
 .touch-act-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: 6px;
 }
 
 .t-btn {
-  background: rgba(14, 17, 28, 0.62);
-  backdrop-filter: blur(4px);
-  border: 2px solid rgba(255, 255, 255, 0.25);
-  color: #fff;
+  background: rgba(10, 13, 22, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: rgba(255, 255, 255, 0.92);
   font-weight: 900;
-  border-radius: 14px;
+  border-radius: 10px;
   touch-action: none;
   display: flex;
   align-items: center;
   justify-content: center;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  transition: background 0.1s ease, border-color 0.1s ease, transform 0.08s ease;
 }
 
 .t-btn.pressed {
-  transform: scale(0.92);
+  transform: scale(0.9);
   border-color: var(--gold-bright);
-  background: rgba(245, 185, 66, 0.32);
+  background: rgba(245, 185, 66, 0.34);
+  color: #fff;
 }
 
-.t-move { width: 72px; height: 64px; font-size: 24px; }
-.t-jump { width: 88px; height: 42px; font-size: 12px; border-color: rgba(72, 201, 255, 0.5); }
-.t-dash { width: 56px; height: 42px; font-size: 11px; border-color: rgba(245, 185, 66, 0.5); color: var(--gold); }
-.t-taunt { width: 46px; height: 38px; font-size: 18px; }
-.t-ult { flex: 1; height: 38px; font-size: 12px; opacity: 0.65; border-color: rgba(245, 185, 66, 0.4); }
+.t-move { width: 56px; height: 48px; font-size: 19px; }
+.t-jump { width: 66px; height: 34px; font-size: 11px; border-color: rgba(72, 201, 255, 0.55); }
+.t-dash { width: 46px; height: 34px; font-size: 10px; border-color: rgba(245, 185, 66, 0.55); color: var(--gold); }
+.t-taunt { width: 34px; height: 30px; font-size: 14px; }
+.t-ult { flex: 1; height: 32px; font-size: 10px; opacity: 0.6; border-color: rgba(245, 185, 66, 0.45); }
 .t-ult.ready {
   opacity: 1;
-  background: linear-gradient(135deg, #d63230, #f5b942);
+  background: linear-gradient(135deg, rgba(214, 50, 48, 0.9), rgba(245, 185, 66, 0.9));
   color: #111;
   border-color: #fff;
-  box-shadow: 0 0 18px rgba(245, 185, 66, 0.9);
+  box-shadow: 0 0 14px rgba(245, 185, 66, 0.85);
 }
-.t-light, .t-heavy, .t-block, .t-spec { width: 82px; height: 50px; font-size: 12px; }
+.t-light, .t-heavy, .t-block, .t-spec { width: 62px; height: 38px; font-size: 11px; }
 .t-light { border-color: rgba(72, 201, 255, 0.55); }
-.t-heavy { border-color: rgba(230, 57, 70, 0.65); }
-.t-spec { border-color: rgba(168, 85, 247, 0.65); }
+.t-heavy { border-color: rgba(230, 57, 70, 0.6); }
+.t-spec { border-color: rgba(168, 85, 247, 0.6); }
+.t-block { border-color: rgba(255, 255, 255, 0.38); }
 
 
 

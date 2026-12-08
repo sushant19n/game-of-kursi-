@@ -1,25 +1,51 @@
 # 👑 Game of Kursi: Singhasan Showdown
 
-A desi fantasy 1v1 arena fighting game that runs in your browser.
+A desi fantasy 1v1 arena fighting game that runs in your browser — and now as a
+standalone Windows app too.
 
 > *"Bhaiyon, sena ghar chhodo, 1v1 aao!"*
 
-## 🎮 [Play Now](https://sushant19n.github.io/game-of-kursi-/)
+| Play in browser | Download for Windows |
+|---|---|
+| [▶ Play Now](https://sushant19n.github.io/game-of-kursi-/) | [⬇ Game of Kursi v1.0.0](https://github.com/sushant19n/game-of-kursi-/releases/latest/download/Game%20of%20Kursi.exe) |
 
-No download needed. Just open the link.
+Prefer a dedicated page? **[⬇ Download page](https://sushant19n.github.io/game-of-kursi-/download.html)**
+
+![Phone gameplay](docs/screenshot-phone.png)
+
+<sub>Live fight on a phone in landscape — the on-screen pad is compact and transparent, so it never blocks the arena.</sub>
 
 ---
 
 ## ✨ Features
 
-- **Story Mode:** 5-chapter meme campaign with choices
-- **Quick Fight:** play against the CPU
+- **Story Mode:** 5-chapter meme campaign with dialogue, a branching choice and two endings
+- **Quick Fight:** play against the CPU on Sasta, Desi or Khatarnak difficulty
 - **2-Player Local:** fight a friend on the same keyboard
-- **3 difficulty levels:** Sasta, Desi, Khatarnak
-- **Moves:** combos, block, special attacks, Super Power and Ultimate Shakti
-- **Touch controls** for mobile
+- **6 fighters**, each with their own stats, signature special and a meme ultimate
+- **4 procedural arenas** — every pixel is drawn in canvas, there are no image assets
+- **Moves:** 3-hit combos, block with a parry window, guard-breaking heavy smash, special attacks, Super Power and Ultimate Shakti
+- **Raven Parcel pickups** — desi wine, kadak chai, mini kursi and a wildfire bomb
+- **Arena hazards** — dragon breath and ice storms with a warning countdown
+- **Explosive barrels** that can chain off your own projectiles
+- **Touch controls** for mobile that scale with the play area and stay transparent
+- **Phone Controller** — your phone becomes the gamepad over Wi-Fi
 
----
+## 👑 The roster
+
+| Fighter | Title | Signature move | Meme ultimate |
+|---|---|---|---|
+| 🐺 Jon Snow *(Barf Kumar)* | King in the North | Ghost Direwolf Dash | **GADDARI KARBE?!** |
+| 🐉 Daenerys *(Aagwali Rani)* | Mother of Dragons | Dracarys Fireball | **AAG LAGA DI!** |
+| 🍷 Tyrion *(Chhota Mantri)* | Hand of the King | Bouncing Wildfire Bomb | **SYSTUMM PAAD DENGE!** |
+| 🗡️ Arya Stark *(Chupke Rani)* | No One • Faceless Assassin | Faceless Shadow Step | **KHATAM! TATA! BYE-BYE!** |
+| 🪨 The Mountain *(Pahad Pehalwan)* | Kingsguard Juggernaut | Earthquake Stomp | **PEHLI FURSAT MEIN NIKAL!** |
+| ❄️ The Night King *(Thand Baba)* | Lord of White Walkers | Crystal Ice Spear | **MOYE MOYE!** |
+
+## 🏟️ Arenas
+
+Lal Mahal Singhasan Hall (embers) · Barfpur Sacred Jungle (snow) ·
+Tandoor Pahaad Arena (fire) · Thand Border Ice Wall (blizzard)
 
 ## ⌨️ Controls
 
@@ -34,37 +60,69 @@ No download needed. Just open the link.
 | Special move | `H` | `L` |
 | Super Power | `E` | `O` |
 | Ultimate Shakti (100% meter) | `Space` / `U` | `Enter` / `I` |
+| Taunt | `T` | `M` |
 
 **Tips**
 
 - Tap light attack 3 times for a combo.
 - Heavy smash breaks a block.
+- Tap block just as a hit lands to **parry** — it reflects the attacker and fills your meter.
 - On mobile, play in landscape mode.
 
 ---
 
-## 🛠️ Built With
+## 💻 Run locally
 
-HTML5 Canvas, CSS and JavaScript.
+The game itself has **zero runtime dependencies** — a tiny Node server is all it needs.
 
-## 📁 Project Structure
-
-```
-├── index.html
-├── manifest.json
-├── assets/
-├── css/
-└── js/
+```bash
+npm start          # -> http://localhost:8765
 ```
 
-## 💻 Run Locally
+### Build the standalone Windows executable
 
-1. Click **Code → Download ZIP** and extract it.
-2. Open `index.html` in your browser.
+```bash
+npm run build:exe  # -> dist/Game of Kursi.exe
+```
 
-> **Note:** The Phone Controller feature does not work on the online (GitHub Pages) version.
+One self-contained `.exe` with the whole game embedded (Node SEA + postject).
+Double-click it and the game starts in your browser; close the console window to quit.
 
----
+### Build for Android
+
+```bash
+npm run cap:sync   # rebuilds www/ and syncs into the Capacitor project
+npx cap open android
+```
+
+See **[PLAY_STORE_GUIDE.md](PLAY_STORE_GUIDE.md)** for the full publishing walkthrough.
+
+## 📁 Project structure
+
+```
+index.html            canvas + all DOM overlays (HUD, menus, story, results)
+download.html         download page for the Windows build
+controller.html       the phone-as-gamepad page
+js/data.js            roster, arenas, story chapters, meme callouts, taunts
+js/audio.js           SoundFX - all SFX and BGM synthesised with WebAudio
+js/renderer.js        GameRenderer - procedural canvas art for arenas and fighters
+js/engine.js          CombatEngine - physics, combat, AI, rounds, hazards
+js/main.js            UI controller - menus, select screen, story flow, touch pad
+js/controller.js      phone-controller input client
+server.js             static server + hand-rolled RFC 6455 WebSocket relay
+scripts/              web bundle builder, .exe builder, SEA launcher
+android/              Capacitor Android project
+docs/                 screenshots used in this README
+```
+
+## 🛠️ Built with
+
+Plain HTML5 Canvas, CSS and JavaScript — no engine, no framework, no runtime
+dependencies. All audio is synthesised with the WebAudio API and all art is drawn
+procedurally on a 1280×720 canvas, so the game stays fully offline.
+
+> **Note:** The Phone Controller feature needs the local server, so it does not work on
+> the GitHub Pages build. Run `npm start` for that.
 
 ## 👤 Author
 

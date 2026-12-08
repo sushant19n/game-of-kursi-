@@ -1217,21 +1217,21 @@ class GameRenderer {
     const x = Math.max(130, Math.min(1150, f.x));
     const y = f.y - 182 * f.def.scale;
     ctx.save();
-    ctx.font = '700 13px "Segoe UI", system-ui, sans-serif';
-    const w = Math.max(125, ctx.measureText(sb.text).width + 26);
+    ctx.font = '700 11px "Segoe UI", system-ui, sans-serif';
+    const w = Math.max(100, ctx.measureText(sb.text).width + 20);
 
-    ctx.fillStyle = 'rgba(12, 14, 22, 0.88)';
-    ctx.strokeStyle = 'rgba(245, 185, 66, 0.72)';
-    ctx.lineWidth = 1.6;
+    ctx.fillStyle = 'rgba(12, 14, 22, 0.68)';
+    ctx.strokeStyle = 'rgba(245, 185, 66, 0.6)';
+    ctx.lineWidth = 1.3;
     ctx.beginPath();
-    ctx.roundRect(x - w / 2, y - 32, w, 30, 7);
+    ctx.roundRect(x - w / 2, y - 26, w, 25, 6);
     ctx.fill();
     ctx.stroke();
 
     ctx.fillStyle = '#f4ede0';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(sb.text, x, y - 17);
+    ctx.fillText(sb.text, x, y - 13);
     ctx.restore();
   }
 
@@ -2427,11 +2427,11 @@ class GameRenderer {
   drawFloatText(fl) {
     const ctx = this.ctx;
     ctx.save();
-    ctx.globalAlpha = Math.min(1, fl.life / (fl.maxLife * 0.4));
-    ctx.font = `900 ${fl.size}px Impact, "Arial Narrow", sans-serif`;
+    ctx.globalAlpha = Math.min(0.9, fl.life / (fl.maxLife * 0.45));
+    ctx.font = `900 ${Math.round(fl.size * 0.7)}px Impact, "Arial Narrow", sans-serif`;
     ctx.textAlign = 'center';
-    ctx.lineWidth = 5;
-    ctx.strokeStyle = 'rgba(10, 8, 8, 0.92)';
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = 'rgba(10, 8, 8, 0.85)';
     ctx.strokeText(fl.text, fl.x, fl.y);
     ctx.fillStyle = fl.color;
     ctx.fillText(fl.text, fl.x, fl.y);

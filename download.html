@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#0b0d14" />
+<title>Download Game of Kursi — Singhasan Showdown</title>
+<meta name="description" content="Download Game of Kursi: Singhasan Showdown for Windows. A free desi 1v1 arena fighting game. Or play it instantly in your browser." />
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+<link rel="stylesheet" href="css/style.css" />
+<style>
+  :root {
+    --bg: #0b0d14;
+    --gold: #f5b942;
+    --gold-bright: #ffe17d;
+    --crimson: #e03a3e;
+    --ice: #48c9ff;
+    --panel: rgba(16, 20, 32, 0.86);
+    --border: rgba(245, 185, 66, 0.32);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background:
+      radial-gradient(ellipse 900px 520px at 50% -8%, rgba(224, 58, 62, 0.22), transparent 70%),
+      radial-gradient(circle at 50% 40%, #1b1e2e 0%, #07080d 100%);
+    color: #f4f1ea;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 42px 20px 60px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { width: 100%; max-width: 860px; }
+
+  .crown {
+    display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .2em;
+    color: var(--gold-bright); border: 1px solid var(--border);
+    background: rgba(245,185,66,.1); padding: 6px 16px; border-radius: 999px; margin-bottom: 16px;
+  }
+  h1 {
+    font-family: Georgia, 'Times New Roman', serif; font-weight: 900;
+    font-size: clamp(34px, 6vw, 58px); line-height: 1.02; letter-spacing: .02em;
+    text-shadow: 0 10px 34px rgba(0,0,0,.9);
+  }
+  h1 span { color: var(--gold-bright); text-shadow: 0 0 30px rgba(245,185,66,.55); }
+  .sub { margin-top: 12px; color: #cfc8ba; font-size: clamp(14px, 2vw, 17px); line-height: 1.5; max-width: 620px; }
+  .sub em { color: var(--gold-bright); font-style: normal; font-weight: 700; }
+
+  .cta-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 30px; align-items: stretch; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 12px;
+    padding: 15px 26px; border-radius: 12px; text-decoration: none;
+    font-weight: 900; font-size: 16px; letter-spacing: .04em;
+    border: 1px solid transparent; transition: transform .14s ease, box-shadow .14s ease;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn-primary {
+    background: linear-gradient(135deg, #d63230 0%, #f39237 100%); color: #fff;
+    border-color: rgba(255,225,125,.55);
+    box-shadow: 0 12px 34px rgba(214,50,48,.45);
+  }
+  .btn-primary:hover { box-shadow: 0 16px 40px rgba(243,146,55,.55); }
+  .btn-secondary { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.2); color: #fff; }
+  .btn-secondary:hover { border-color: var(--gold); background: rgba(255,255,255,.13); }
+  .btn .big { font-size: 22px; line-height: 1; }
+
+  .meta { margin-top: 14px; font-size: 12.5px; color: #9d968a; display: flex; flex-wrap: wrap; gap: 8px 18px; }
+  .meta b { color: #d8d1c3; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-top: 34px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px 18px 20px;
+  }
+  .card h3 { font-family: Georgia, serif; font-size: 17px; color: var(--gold-bright); margin-bottom: 8px; }
+  .card p { font-size: 13px; line-height: 1.6; color: #c8c1b4; }
+  .card ul { margin: 8px 0 0 16px; font-size: 13px; line-height: 1.75; color: #c8c1b4; }
+  .card code {
+    background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.12);
+    padding: 1px 6px; border-radius: 5px; font-size: 12px; color: var(--ice);
+  }
+
+  .hash {
+    margin-top: 26px; background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.12);
+    border-radius: 10px; padding: 13px 16px; font-size: 11.5px; color: #8f887c; line-height: 1.7;
+  }
+  .hash .k { color: #cfc8ba; font-weight: 700; }
+  .hash .v { font-family: Consolas, 'Courier New', monospace; color: var(--ice); word-break: break-all; display: block; margin-top: 3px; }
+
+  .warn { margin-top: 22px; font-size: 12.5px; color: #b8b2a6; line-height: 1.65; }
+  .warn b { color: var(--gold); }
+
+  footer { margin-top: 40px; text-align: center; font-size: 12.5px; color: #8b8578; line-height: 1.8; }
+  footer a { color: var(--gold); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+  .shot { margin-top: 34px; border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,255,255,.1); }
+  .shot img { width: 100%; display: block; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <span class="crown">👑 DESI FANTASY EDITION • ARENA FIGHTER</span>
+  <h1>GAME OF <span>KURSI</span></h1>
+  <p class="sub">Singhasan Showdown — a free 1v1 desi arena fighting game. Six fighters, four arenas,
+    a 5-chapter story campaign and a meme ultimate for every one of them.<br />
+    <em>"Bhaiyon, sena ghar chhodo, 1v1 aao!"</em></p>
+
+  <div class="cta-row">
+    <a class="btn btn-primary" href="https://github.com/sushant19n/game-of-kursi-/releases/latest/download/Game%20of%20Kursi.exe">
+      <span class="big">⬇</span> Download for Windows
+    </a>
+    <a class="btn btn-secondary" href="https://sushant19n.github.io/game-of-kursi-/">
+      <span class="big">▶</span> Play in browser
+    </a>
+  </div>
+  <div class="meta">
+    <span><b>Game of Kursi.exe</b></span>
+    <span>Windows 10 / 11 · 64-bit</span>
+    <span>≈ 100 MB · v1.0.0</span>
+    <span>No installation needed</span>
+    <span>100% offline</span>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>How to play it</h3>
+      <p>Double-click <b>Game of Kursi.exe</b>. A small console window opens and the game starts
+        in your browser automatically. Keep that console window open while you play — closing it
+        stops the game.</p>
+    </div>
+    <div class="card">
+      <h3>What you get</h3>
+      <ul>
+        <li>Story mode with choices</li>
+        <li>Quick fight vs CPU</li>
+        <li>2-player local</li>
+        <li>Touch controls on mobile</li>
+        <li>Phone as gamepad over Wi-Fi</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Windows warning</h3>
+      <p>Windows SmartScreen may show <b>"Windows protected your PC"</b> because this build is
+        unsigned. Click <b>More info → Run anyway</b>.</p>
+    </div>
+  </div>
+
+  <div class="hash">
+    <span class="k">SHA-256 checksum</span>
+    <span class="v" id="sha">F4530E861DB0AD64B9FBCED50B04A15363B721F5EFFBD3427C6862F34B74FD86</span>
+  </div>
+
+  <div class="shot">
+    <img src="docs/screenshot-desktop.png" alt="Game of Kursi gameplay on desktop" />
+  </div>
+
+  <p class="warn">
+    Like this game? Give it a <b>⭐ star</b> on GitHub, and share it with a friend to fight.
+    Source code is fully open — <b>MIT-style free to play and modify</b>.
+  </p>
+
+  <footer>
+    <a href="https://github.com/sushant19n/game-of-kursi-">Source code</a> ·
+    <a href="https://github.com/sushant19n/game-of-kursi-/releases">All releases</a> ·
+    <a href="https://github.com/sushant19n/game-of-kursi-/blob/main/PLAY_STORE_GUIDE.md">Build it yourself</a><br />
+    Made by <a href="https://github.com/sushant19n">Sushant Yadav</a> — Game of Kursi: Singhasan Showdown
+  </footer>
+</div>
+</body>
+</html>

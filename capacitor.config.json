@@ -1,0 +1,8 @@
+{
+  "appId": "com.singhasan.gameofkursi",
+  "appName": "Game of Kursi",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
