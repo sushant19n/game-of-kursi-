@@ -7,7 +7,7 @@ standalone Windows app too.
 
 | Play in browser | Download for Windows |
 |---|---|
-| [▶ Play Now](https://sushant19n.github.io/game-of-kursi-/) | [⬇ Game of Kursi v1.0.0](https://github.com/sushant19n/game-of-kursi-/releases/latest/download/Game%20of%20Kursi.exe) |
+| [▶ Play Now](https://sushant19n.github.io/game-of-kursi-/) | [⬇ Game of Kursi v1.0.0](https://github.com/sushant19n/game-of-kursi-/releases/latest/download/Game-of-Kursi.exe) |
 
 Prefer a dedicated page? **[⬇ Download page](https://sushant19n.github.io/game-of-kursi-/download.html)**
 
@@ -82,7 +82,7 @@ npm start          # -> http://localhost:8765
 ### Build the standalone Windows executable
 
 ```bash
-npm run build:exe  # -> dist/Game of Kursi.exe
+npm run build:exe  # -> dist/Game-of-Kursi.exe
 ```
 
 One self-contained `.exe` with the whole game embedded (Node SEA + postject).
