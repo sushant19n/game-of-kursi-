@@ -11,6 +11,19 @@ class GameRenderer {
     this.stars = [];
     this.fogWisps = [];
     this.textures = {};
+    // Cached static backdrop (see getArenaLayer) - this is the single biggest
+    // performance win on phones.
+    this.arenaLayer = null;
+    this.arenaLayerId = null;
+    this.arenaLayerScale = 0;
+    this._flameSpecs = [];
+    this._captureFlames = false;
+    this._fogSprites = {};
+    this.pixelScale = 1;
+    this.lowPower = false;
+    // Set when the device profile (small phone screen) demands the light
+    // renderer - the adaptive watchdog is not allowed to lift it again.
+    this.lowPowerForced = false;
     this.initAmbient(95);
     this.initStars(80);
     this.initFog(14);
@@ -127,6 +140,21 @@ class GameRenderer {
     this.textures.gritPattern = this.ctx.createPattern(grit, 'repeat');
   }
 
+  // Resizes the backing store to the device pixel density and keeps the
+  // renderer working in its fixed 1280x720 design space.
+  setCanvasSize(w, h) {
+    if (this.canvas.width === w && this.canvas.height === h) return;
+    const oldScale = this.pixelScale;
+    this.canvas.width = w;
+    this.canvas.height = h;
+    this.pixelScale = w / this.width;
+    // Patterns are tied to this context, so rebuild them when it changed.
+    if (Math.abs(this.pixelScale - oldScale) > 0.001) this.buildTextures();
+    // The cached backdrop has to be re-baked at the new resolution.
+    this.arenaLayer = null;
+    this.arenaLayerId = null;
+  }
+
   getArenaRimColor(arenaId) {
     if (arenaId === 'redkeep') return 'rgba(255, 185, 95, 0.72)';
     if (arenaId === 'winterfell') return 'rgba(180, 220, 255, 0.65)';
@@ -135,6 +163,12 @@ class GameRenderer {
   }
 
   drawFlame(ctx, x, y, scale, time, seed = 0, green = false) {
+    // While the backdrop is baked we only remember where the torches are so
+    // they can be animated live on top of the cached layer.
+    if (this._captureFlames) {
+      this._flameSpecs.push({ x, y, scale, seed, green });
+      return;
+    }
     const flick = Math.sin(time * 16 + seed) * 3.5 * scale;
     const h = (28 + Math.sin(time * 11 + seed * 2) * 6) * scale;
     ctx.save();
@@ -190,6 +224,9 @@ class GameRenderer {
   render(state) {
     const ctx = this.ctx;
     ctx.save();
+    // Everything is drawn in the fixed 1280x720 design space; the canvas
+    // backing store is what carries the device resolution.
+    ctx.setTransform(this.pixelScale, 0, 0, this.pixelScale, 0, 0);
 
     const cam = state.camera;
     ctx.translate(this.width / 2 + cam.shakeX, this.height / 2 + cam.shakeY);
@@ -370,6 +407,55 @@ class GameRenderer {
 
   drawArena(arena, time, camX) {
     const ctx = this.ctx;
+    const pMid = (camX - 640) * 0.18;
+
+    // The backdrop never changes, so it is baked once into an offscreen
+    // canvas and blitted. Rebuilding it every frame meant ~5 million pixels
+    // of gradients and blend modes per frame, which is what made phones lag.
+    const layer = this.getArenaLayer(arena);
+    ctx.drawImage(layer, -260, -40, 1800, 800);
+
+    // Torches stay live so they keep flickering.
+    for (let i = 0; i < this._flameSpecs.length; i++) {
+      const s = this._flameSpecs[i];
+      this.drawFlame(ctx, s.x, s.y, s.scale, time, s.seed, s.green);
+    }
+
+    // Drifting Volumetric Ground Fog / Smoke Layer
+    this.drawGroundFog(ctx, arena, time, pMid);
+
+    // Ambient snow / embers
+    this.drawAmbient(arena, time);
+  }
+
+  // Bakes the static parts of an arena (sky, walls, floor, decals) into an
+  // offscreen canvas. Torch positions are captured on the way so they can
+  // still be animated live.
+  getArenaLayer(arena) {
+    const ps = Math.min(Math.max(this.pixelScale, 0.5), 1.5);
+    if (this.arenaLayer && this.arenaLayerId === arena.id && this.arenaLayerScale === ps) {
+      return this.arenaLayer;
+    }
+
+    const c = document.createElement('canvas');
+    c.width = Math.round(1800 * ps);
+    c.height = Math.round(800 * ps);
+    const cx = c.getContext('2d');
+    // world (-260,-40) maps to layer (0,0)
+    cx.setTransform(ps, 0, 0, ps, 260 * ps, 40 * ps);
+
+    this._captureFlames = true;
+    this._flameSpecs = [];
+    this.drawArenaStatic(cx, arena, 0, 0);
+    this._captureFlames = false;
+
+    this.arenaLayer = c;
+    this.arenaLayerId = arena.id;
+    this.arenaLayerScale = ps;
+    return c;
+  }
+
+  drawArenaStatic(ctx, arena, pFar, pMid) {
     const w = 1800;
     const left = -260;
 
@@ -381,21 +467,15 @@ class GameRenderer {
     ctx.fillStyle = sky;
     ctx.fillRect(left, -150, w, this.groundY + 150);
 
-    const pFar = (camX - 640) * 0.08;
-    const pMid = (camX - 640) * 0.18;
-
     if (arena.id === 'redkeep') {
-      this.drawRedKeepArena(ctx, time, pFar, pMid);
+      this.drawRedKeepArena(ctx, 0, pFar, pMid);
     } else if (arena.id === 'winterfell') {
-      this.drawWinterfellArena(ctx, time, pFar, pMid);
+      this.drawWinterfellArena(ctx, 0, pFar, pMid);
     } else if (arena.id === 'dragonstone') {
-      this.drawDragonstoneArena(ctx, time, pFar, pMid);
+      this.drawDragonstoneArena(ctx, 0, pFar, pMid);
     } else if (arena.id === 'hardhome') {
-      this.drawHardhomeArena(ctx, time, pFar, pMid);
+      this.drawHardhomeArena(ctx, 0, pFar, pMid);
     }
-
-    // Drifting Volumetric Ground Fog / Smoke Layer
-    this.drawGroundFog(ctx, arena, time, pMid);
 
     // Textured 2.5D Perspective Floor
     const floorGrad = ctx.createLinearGradient(0, this.groundY, 0, this.height + 100);
@@ -457,28 +537,41 @@ class GameRenderer {
     edgeGrad.addColorStop(1, 'rgba(0,0,0,0.75)');
     ctx.fillStyle = edgeGrad;
     ctx.fillRect(left, this.groundY, w, 4);
+  }
 
-    // Ambient snow / embers
-    this.drawAmbient(arena, time);
+  // One soft blob per arena, tinted once, instead of building a fresh
+  // radial gradient for every wisp on every frame.
+  getFogSprite(arenaId) {
+    if (this._fogSprites[arenaId]) return this._fogSprites[arenaId];
+    const tint =
+      arenaId === 'dragonstone' ? '255, 110, 45' :
+      arenaId === 'hardhome' ? '155, 225, 255' :
+      arenaId === 'winterfell' ? '190, 215, 240' : '215, 165, 110';
+    const s = 256;
+    const c = document.createElement('canvas');
+    c.width = s;
+    c.height = s;
+    const x = c.getContext('2d');
+    const g = x.createRadialGradient(s / 2, s / 2, 4, s / 2, s / 2, s / 2);
+    g.addColorStop(0, `rgba(${tint}, 1)`);
+    g.addColorStop(0.45, `rgba(${tint}, 0.4)`);
+    g.addColorStop(1, `rgba(${tint}, 0)`);
+    x.fillStyle = g;
+    x.fillRect(0, 0, s, s);
+    this._fogSprites[arenaId] = c;
+    return c;
   }
 
   drawGroundFog(ctx, arena, time, pMid) {
-    ctx.save();
-    const fogTint =
-      arena.id === 'dragonstone' ? '255, 110, 45' :
-      arena.id === 'hardhome' ? '155, 225, 255' :
-      arena.id === 'winterfell' ? '190, 215, 240' : '215, 165, 110';
-    for (const wisp of this.fogWisps) {
+    const sprite = this.getFogSprite(arena.id);
+    const step = this.lowPower ? 2 : 1;
+    for (let i = 0; i < this.fogWisps.length; i += step) {
+      const wisp = this.fogWisps[i];
       const wx = ((wisp.x + time * wisp.speed) % 1760) - 240 - pMid * 0.35;
-      const g = ctx.createRadialGradient(wx, wisp.y, 4, wx, wisp.y, wisp.rx);
-      g.addColorStop(0, `rgba(${fogTint}, ${wisp.alpha})`);
-      g.addColorStop(1, `rgba(${fogTint}, 0)`);
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.ellipse(wx, wisp.y, wisp.rx, wisp.ry, 0, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.globalAlpha = wisp.alpha;
+      ctx.drawImage(sprite, wx - wisp.rx, wisp.y - wisp.ry, wisp.rx * 2, wisp.ry * 2);
     }
-    ctx.restore();
+    ctx.globalAlpha = 1;
   }
 
   drawRedKeepArena(ctx, time, pFar, pMid) {
@@ -1238,7 +1331,9 @@ class GameRenderer {
   drawAmbient(arena, time) {
     const ctx = this.ctx;
     const isRise = arena.particleType === 'embers' || arena.particleType === 'fire';
-    for (const p of this.ambientParticles) {
+    const drawStep = this.lowPower ? 2 : 1;
+    for (let pi = 0; pi < this.ambientParticles.length; pi++) {
+      const p = this.ambientParticles[pi];
       p.y += (isRise ? -p.vy : p.vy) * 0.016;
       p.x += (p.vx + Math.sin(time * 2 + p.phase) * 18) * 0.016;
       if (arena.particleType === 'blizzard') p.x -= 4.5 * p.depth;
@@ -1248,7 +1343,8 @@ class GameRenderer {
       if (p.x > this.width + 20) p.x = -20;
       if (p.x < -20) p.x = this.width + 20;
 
-      ctx.save();
+      // On a slow phone only half of the particles are actually painted.
+      if (drawStep > 1 && pi % drawStep !== 0) continue;
       ctx.globalAlpha = p.alpha;
       if (isRise) {
         ctx.globalCompositeOperation = 'lighter';
@@ -1256,6 +1352,7 @@ class GameRenderer {
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
         ctx.fill();
+        ctx.globalCompositeOperation = 'source-over';
       } else if (arena.particleType === 'blizzard') {
         ctx.strokeStyle = '#d6f4ff';
         ctx.lineWidth = p.size * 0.6;
@@ -1269,8 +1366,8 @@ class GameRenderer {
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
         ctx.fill();
       }
-      ctx.restore();
     }
+    ctx.globalAlpha = 1;
   }
 
   drawFighter(f, time, rimColor) {

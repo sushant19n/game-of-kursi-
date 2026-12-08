@@ -30,6 +30,10 @@ Prefer a dedicated page? **[⬇ Download page](https://sushant19n.github.io/game
 - **Explosive barrels** that can chain off your own projectiles
 - **Touch controls** for mobile that scale with the play area and stay transparent
 - **Phone Controller** — your phone becomes the gamepad over Wi-Fi
+- **Fits any screen** — the game keeps a fixed 16:9 stage and scales it to the
+  phone, so no menu or HUD is ever cropped or blown up
+- **Built for low-end phones** — cached arena backdrop, resolution budget and an
+  automatic light-renderer mode when a device cannot keep up
 
 ## 👑 The roster
 

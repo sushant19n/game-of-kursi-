@@ -18,25 +18,38 @@
   user-select: none;
 }
 
+html {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
 body {
   background: radial-gradient(circle at center, #1b1e2e 0%, #07080d 100%);
   color: #f4f1ea;
   font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-  height: 100vh;
-  width: 100vw;
+  height: 100%;
+  width: 100%;
   overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  touch-action: manipulation;
 }
 
 #game-shell {
-  position: relative;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  --fit-scale: 1;
   --touch-scale: 1;
-  width: min(100vw, calc(100vh * 16 / 9));
-  height: min(100vh, calc(100vw * 9 / 16));
-  aspect-ratio: 16 / 9;
+  width: 1280px;
+  height: 720px;
+  transform: translate(-50%, -50%) scale(var(--fit-scale, 1));
+  transform-origin: center center;
   background: #090b10;
   border-radius: 12px;
   overflow: hidden;
@@ -88,7 +101,7 @@ body {
 }
 
 .fighter-name {
-  font-size: clamp(13px, 1.5vw, 20px);
+  font-size: 18px;
   color: var(--gold-bright);
 }
 
@@ -304,7 +317,7 @@ body {
 
 .announcer-main {
   font-family: var(--font-display);
-  font-size: clamp(26px, 3.4vw, 50px);
+  font-size: 44px;
   line-height: 1;
   letter-spacing: 0.04em;
   color: #fff;
@@ -347,7 +360,7 @@ body {
 
 .cutin-stripe h2 {
   font-family: var(--font-display);
-  font-size: clamp(20px, 2.6vw, 38px);
+  font-size: 34px;
   letter-spacing: 0.04em;
   color: #fff;
   text-shadow: 0 3px 12px #000;
@@ -362,8 +375,10 @@ body {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  background: radial-gradient(circle at 50% 35%, rgba(28, 18, 22, 0.55) 0%, rgba(6, 8, 14, 0.84) 100%);
-  backdrop-filter: blur(2px);
+  /* No backdrop-filter here: inside the scaled game shell Chrome mirrors the
+     backdrop, and on a phone it also costs a full-screen blur pass every
+     frame. A darker gradient gives the same readable separation for free. */
+  background: radial-gradient(circle at 50% 35%, rgba(20, 13, 18, 0.74) 0%, rgba(4, 5, 10, 0.93) 100%);
   padding: 24px;
 }
 
@@ -388,7 +403,7 @@ body {
 
 .game-title {
   font-family: var(--font-royal);
-  font-size: clamp(44px, 6vw, 76px);
+  font-size: 64px;
   font-weight: 900;
   line-height: 1;
   letter-spacing: 0.04em;
@@ -1133,16 +1148,14 @@ button:active {
 /* ---------------- Built-in Mobile Touch Controls ---------------- */
 #mobile-touch-controls {
   position: absolute;
-  left: 10px;
-  right: 10px;
-  bottom: 6px;
+  left: max(12px, env(safe-area-inset-left));
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(8px, env(safe-area-inset-bottom));
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
   pointer-events: none;
   z-index: 24;
-  transform: scale(var(--touch-scale, 1));
-  transform-origin: bottom center;
 }
 
 .touch-left,
@@ -1152,6 +1165,18 @@ button:active {
   flex-direction: column;
   gap: 6px;
   touch-action: none;
+}
+
+/* Each cluster scales from its own corner, so the pad grows inward towards
+   the thumbs and never spills over the middle of the arena. */
+.touch-left {
+  transform: scale(var(--touch-scale, 1));
+  transform-origin: bottom left;
+}
+
+.touch-right {
+  transform: scale(var(--touch-scale, 1));
+  transform-origin: bottom right;
 }
 
 .touch-sub-row,
@@ -1206,6 +1231,51 @@ button:active {
 .t-heavy { border-color: rgba(230, 57, 70, 0.6); }
 .t-spec { border-color: rgba(168, 85, 247, 0.6); }
 .t-block { border-color: rgba(255, 255, 255, 0.38); }
+
+/* ---------------- Portrait rotate hint ---------------- */
+#rotate-hint {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 28px;
+  text-align: center;
+  background: radial-gradient(circle at 50% 40%, #1b1e2e 0%, #07080d 100%);
+}
+
+.rotate-icon {
+  font-size: 56px;
+  animation: rotateHint 1.9s ease-in-out infinite;
+}
+
+@keyframes rotateHint {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(90deg); }
+}
+
+#rotate-hint h2 {
+  font-family: var(--font-royal);
+  font-size: 22px;
+  color: var(--gold-bright);
+  letter-spacing: 0.08em;
+}
+
+#rotate-hint p {
+  font-size: 13px;
+  color: #cfc8ba;
+  max-width: 320px;
+  line-height: 1.6;
+}
+
+.rotate-skip {
+  margin-top: 4px;
+  padding: 8px 18px;
+  font-size: 12px;
+}
 
 
 

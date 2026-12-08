@@ -40,6 +40,7 @@
   let lastHudSend = 0;
   let touchMode = 'auto'; // 'auto' | 'on' | 'off'
   let touchLastDir = 1;
+  let rotateHintDismissed = false;
 
   function isTouchEnabled() {
     if (touchMode === 'on') return true;
@@ -47,14 +48,62 @@
     return 'ontouchstart' in window || navigator.maxTouchPoints > 0;
   }
 
-  // The touch pad is sized relative to the play area, so on a small phone it
-  // shrinks with the canvas instead of swallowing the fight.
-  function updateTouchScale() {
+  // The whole game lives in a fixed 1280x720 design space that is scaled to
+  // fit whatever screen it lands on, so every phone shows the same layout and
+  // nothing is ever cropped.
+  function applyFit() {
     const shell = document.getElementById('game-shell');
     if (!shell) return;
-    const w = shell.clientWidth || 1280;
-    const s = Math.max(0.82, Math.min(1, w / 1280));
-    shell.style.setProperty('--touch-scale', s.toFixed(3));
+
+    const vv = window.visualViewport;
+    const vw = vv ? vv.width : window.innerWidth;
+    const vh = vv ? vv.height : window.innerHeight;
+
+    const fit = Math.max(0.12, Math.min(vw / 1280, vh / 720));
+    shell.style.setProperty('--fit-scale', fit.toFixed(4));
+
+    // The on-screen pad must stay finger sized, so it is enlarged in design
+    // space to compensate for the downscale on a small screen.
+    const padScale = Math.max(1, Math.min(0.92 / fit, 2.4));
+    shell.style.setProperty('--touch-scale', padScale.toFixed(3));
+
+    // Render at the device density, but never more pixels than the device can
+    // afford - that is the difference between smooth and stuttering.
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let bw = Math.round(1280 * fit * dpr);
+    let bh = Math.round(720 * fit * dpr);
+    const maxPixels = isTouchEnabled() ? 1000000 : 2600000;
+    if (bw * bh > maxPixels) {
+      const k = Math.sqrt(maxPixels / (bw * bh));
+      bw = Math.max(320, Math.round(bw * k));
+      bh = Math.max(180, Math.round(bh * k));
+    }
+    renderer.setCanvasSize(bw, bh);
+    // A small phone screen always uses the light renderer.
+    renderer.lowPowerForced = isTouchEnabled() && fit < 0.85;
+    renderer.lowPower = renderer.lowPowerForced;
+
+    // Phones play best held sideways.
+    const rotate = document.getElementById('rotate-hint');
+    if (rotate) {
+      rotate.classList.toggle('hidden', rotateHintDismissed || !(vh > vw && isTouchEnabled()));
+    }
+  }
+
+  let fitTimer = null;
+  function scheduleFit() {
+    clearTimeout(fitTimer);
+    fitTimer = setTimeout(applyFit, 120);
+  }
+
+  // The player can ignore the "rotate your phone" hint and play in portrait.
+  const rotateSkipBtn = document.getElementById('rotate-hint-skip');
+  if (rotateSkipBtn) {
+    rotateSkipBtn.addEventListener('click', () => {
+      rotateHintDismissed = true;
+      const hint = document.getElementById('rotate-hint');
+      if (hint) hint.classList.add('hidden');
+    });
   }
 
   function updateTouchVisibility(inBattle) {
@@ -70,9 +119,13 @@
       .classList.toggle('touch-active', inBattle && touchOn);
   }
 
-  updateTouchScale();
-  window.addEventListener('resize', updateTouchScale);
-  window.addEventListener('orientationchange', () => setTimeout(updateTouchScale, 150));
+  applyFit();
+  window.addEventListener('resize', scheduleFit);
+  window.addEventListener('orientationchange', () => setTimeout(applyFit, 220));
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', scheduleFit);
+    window.visualViewport.addEventListener('scroll', scheduleFit);
+  }
 
   // Engine
   const engine = new CombatEngine(
@@ -146,6 +199,7 @@
   let menuBgRaf = null;
   const p1PreviewCanvas = document.getElementById('p1-preview-canvas');
   const p2PreviewCanvas = document.getElementById('p2-preview-canvas');
+  let menuFrame = 0;
   function renderMenuBackdrop() {
     if (engine.running) return;
     const t = performance.now() / 1000;
@@ -154,10 +208,21 @@
       ? ARENAS.find((a) => a.id === selectedArena) || ARENAS[0]
       : ARENAS[0];
     ctx.save();
+    // The menu does not go through renderer.render(), so the device pixel
+    // scale has to be applied here as well or the backdrop lands at 1:1.
+    ctx.setTransform(renderer.pixelScale, 0, 0, renderer.pixelScale, 0, 0);
     renderer.drawArena(activeArena, t, 640 + Math.sin(t * 0.4) * 55);
     ctx.restore();
 
-    if (!selectScreen.classList.contains('hidden') && p1PreviewCanvas && p2PreviewCanvas) {
+    // The two live fighter previews are the most expensive thing on this
+    // screen, so they only refresh every third frame.
+    menuFrame++;
+    if (
+      menuFrame % 3 === 0 &&
+      !selectScreen.classList.contains('hidden') &&
+      p1PreviewCanvas &&
+      p2PreviewCanvas
+    ) {
       const f1 = FIGHTERS.find((f) => f.id === selectedP1) || FIGHTERS[0];
       const f2 = FIGHTERS.find((f) => f.id === selectedP2) || FIGHTERS[1];
       renderer.renderFighterPreview(p1PreviewCanvas, f1, 1, t);

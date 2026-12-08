@@ -249,12 +249,38 @@ class CombatEngine {
     this.lastTs = ts;
 
     this.update(rawDt);
+    const renderStart = performance.now();
     this.renderer.render(this.state);
+    this.trackPerformance(performance.now() - renderStart);
     this.justPressed = {};
     this.remoteTap[1] = {};
     this.remoteTap[2] = {};
 
+    this.trackPerformance(rawDt);
+
     this.rafId = requestAnimationFrame((t) => this.loop(t));
+  }
+
+  // Watches how long a frame actually takes to draw and turns the heavy
+  // visual effects off when the phone cannot keep up, so the game stays
+  // responsive instead of lagging. A forced light mode (small phone screen)
+  // is never lifted again.
+  trackPerformance(renderMs) {
+    this.perfSamples = (this.perfSamples || 0) + 1;
+    this.perfTotal = (this.perfTotal || 0) + renderMs;
+    if (this.perfSamples < 45) return;
+    const avg = this.perfTotal / this.perfSamples;
+    this.perfSamples = 0;
+    this.perfTotal = 0;
+    if (this.renderer.lowPowerForced) {
+      this.renderer.lowPower = true;
+      return;
+    }
+    if (avg > 11 && !this.renderer.lowPower) {
+      this.renderer.lowPower = true;
+    } else if (avg < 5 && this.renderer.lowPower) {
+      this.renderer.lowPower = false;
+    }
   }
 
   update(rawDt) {
